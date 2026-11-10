@@ -1,5 +1,5 @@
-
 import { defineConfig } from '@playwright/test';
+import { env } from 'node:process';
 
 export default defineConfig({
   testDir: './api-tests',
@@ -7,6 +7,6 @@ export default defineConfig({
   reporter: 'list',
 
   use: {
-    baseURL: process.env.BASE_URL || 'http://127.0.0.1:8080',
+    baseURL: env.BASE_URL || 'http://127.0.0.1:8080',
   },
 });
