@@ -42,7 +42,7 @@ npx playwright test
 
 The current test suite covers all four endpoints.
 
-Latest local test result: 4 passed.
+Latest local test result: **4 passed**.
 
 ## 5. Monitoring Configuration
 
@@ -67,3 +67,27 @@ Exposed endpoints:
 Branch: `sreelakshmi-backend`
 
 Backend and Playwright implementation have been pushed to GitHub.
+
+## 8. Global Exception Handling
+
+The backend includes a centralized exception handler implemented in `GlobalExceptionHandler.java` using Spring's `@RestControllerAdvice`.
+
+When an unexpected exception occurs, the handler returns an HTTP 500 Internal Server Error response in JSON format.
+
+**Example error response:**
+
+```json
+{
+  "timestamp": "2026-11-10T10:29:30.799427",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "An unexpected error occurred"
+}
+```
+
+**Implementation notes:**
+
+- Unexpected exceptions are handled centrally.
+- Error responses follow a consistent JSON structure.
+- Internal exception details are not exposed to API clients.
+- The temporary `/test-error` endpoint used for verification has been removed.
