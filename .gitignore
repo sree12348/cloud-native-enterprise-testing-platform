@@ -1,0 +1,14 @@
+# Java / Maven
+**/target/
+**/build/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
