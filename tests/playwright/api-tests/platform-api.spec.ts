@@ -38,3 +38,17 @@ test('GET /actuator/prometheus should return metrics', async ({ request }) => {
   const body = await response.text();
   expect(body).toContain('jvm_');
 });
+
+
+test('GET invalid endpoint should return 404', async ({ request }) => {
+  const response = await request.get('/invalid-endpoint');
+
+  expect(response.status()).toBe(404);
+
+  const body = await response.json();
+
+  expect(body.status).toBe(404);
+  expect(body.error).toBe('Not Found');
+  expect(body.message).toBe('The requested endpoint was not found');
+});
+
