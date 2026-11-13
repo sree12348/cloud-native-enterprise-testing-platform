@@ -1,11 +1,8 @@
-// CI/CD pipeline: checkout -> build & unit test -> Docker image -> deploy -> health check -> Playwright API tests
-// Runs inside the Jenkins container from docker-compose.yml, on the same Docker network as the backend.
-
 pipeline {
     agent any
 
     triggers {
-        // Check GitHub for new commits every 2 minutes (webhooks cannot reach localhost)
+        // check github for new commits every 2 min
         pollSCM('H/2 * * * *')
     }
 
@@ -15,15 +12,14 @@ pipeline {
     }
 
     environment {
-        BACKEND_DIR    = 'backend/testing-platform'
-        TESTS_DIR      = 'tests/playwright'
-        // Inside the Docker network, the backend is reached by its service name, not localhost
-        BASE_URL       = 'http://backend:8080'
-        HEALTH_URL     = 'http://backend:8080/actuator/health'
-        // Playwright report settings
+        BACKEND_DIR = 'backend/testing-platform'
+        TESTS_DIR   = 'tests/playwright'
+        // inside the docker network the app is "backend", not localhost
+        BASE_URL    = 'http://backend:8080'
+        HEALTH_URL  = 'http://backend:8080/actuator/health'
         PLAYWRIGHT_JUNIT_OUTPUT_FILE = 'results/junit.xml'
         PLAYWRIGHT_JUNIT_OUTPUT_NAME = 'results/junit.xml'
-        PLAYWRIGHT_HTML_OPEN         = 'never'
+        PLAYWRIGHT_HTML_OPEN = 'never'
         CI = 'true'
     }
 
@@ -58,19 +54,20 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                // Recreate only the backend container with the new image
+                // only restart the backend, leave jenkins/prometheus/grafana running
                 sh 'docker compose up -d --no-deps backend'
             }
         }
 
         stage('Health Check') {
             steps {
+                // wait up to 2 min for the app to come up
                 timeout(time: 2, unit: 'MINUTES') {
                     waitUntil(initialRecurrencePeriod: 3000) {
                         script {
                             def code = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${HEALTH_URL} || true",
                                           returnStdout: true).trim()
-                            echo "Health check returned HTTP ${code}"
+                            echo "health check: HTTP ${code}"
                             return code == '200'
                         }
                     }
@@ -96,10 +93,10 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline succeeded: backend built, deployed, healthy, and all API tests passed.'
+            echo 'Build passed'
         }
         failure {
-            echo 'Pipeline failed: check the stage that turned red and the test reports.'
+            echo 'Build failed - check the red stage'
         }
     }
 }

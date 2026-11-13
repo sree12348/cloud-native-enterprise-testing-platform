@@ -1,4 +1,4 @@
-# Adds Prometheus as Grafana's default data source on startup.
+# prometheus data source, loaded when grafana starts
 apiVersion: 1
 
 datasources:

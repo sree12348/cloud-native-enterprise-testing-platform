@@ -1,13 +1,10 @@
-# Prometheus configuration
-# Scrapes the Spring Boot Actuator metrics endpoint of the backend container.
-
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
 scrape_configs:
 
-  # Spring Boot backend (service name "backend" on the Docker network)
+  # spring boot app (actuator endpoint)
   - job_name: testing-platform
     metrics_path: /actuator/prometheus
     scrape_interval: 5s
@@ -16,7 +13,7 @@ scrape_configs:
         labels:
           application: testing-platform
 
-  # Prometheus monitoring itself
+  # prometheus itself
   - job_name: prometheus
     static_configs:
       - targets: ["localhost:9090"]
