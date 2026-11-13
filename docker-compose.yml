@@ -35,6 +35,9 @@ services:
     # Root is needed so Jenkins can use the host Docker socket to build and
     # redeploy the backend container. Acceptable for a local demo only.
     user: root
+    environment:
+      TZ: America/Los_Angeles
+      JAVA_OPTS: "-Duser.timezone=America/Los_Angeles"
     ports:
       - "8081:8080"
     volumes:
