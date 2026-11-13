@@ -9,7 +9,7 @@ public class HelloController {
 
     @GetMapping("/hello")
     public String sayHello() {
-        return "Hello! Welcome to the Enterprise Testing Platform.";
+        return "Hello! Welcome to the Enterprise Testing Platform."
     }
    
 }
