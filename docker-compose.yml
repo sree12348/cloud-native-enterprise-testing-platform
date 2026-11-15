@@ -1,0 +1,87 @@
+# Runs the whole platform: backend, Jenkins, Prometheus and Grafana
+# Start:  docker compose up -d --build
+# Stop:   docker compose down
+#
+# Backend     http://localhost:8080
+# Jenkins     http://localhost:8081
+# Prometheus  http://localhost:9090
+# Grafana     http://localhost:3000
+
+name: testing-platform
+
+services:
+
+  backend:
+    build:
+      context: ./backend/testing-platform
+      dockerfile: ../../docker/backend/Dockerfile
+    image: testing-platform-backend:latest
+    container_name: backend
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks:
+      - platform-net
+
+  jenkins:
+    build:
+      context: ./jenkins
+    image: testing-platform-jenkins:latest
+    container_name: jenkins
+    # runs as root so it can use the Docker socket (ok for local demo only)
+    user: root
+    environment:
+      TZ: America/Los_Angeles
+      JAVA_OPTS: "-Duser.timezone=America/Los_Angeles"
+    ports:
+      - "8081:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    networks:
+      - platform-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+    networks:
+      - platform-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-changeme}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - platform-net
+
+networks:
+  platform-net:
+    name: platform-net
+
+volumes:
+  jenkins_home:
+  prometheus_data:
+  grafana_data:

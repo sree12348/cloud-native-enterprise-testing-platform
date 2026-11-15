@@ -1,0 +1,11 @@
+# load the dashboard json files from /var/lib/grafana/dashboards
+apiVersion: 1
+
+providers:
+  - name: testing-platform
+    folder: Testing Platform
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
