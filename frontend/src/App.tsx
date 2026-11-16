@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import './App.css';
 import {
@@ -267,8 +266,8 @@ function App() {
 
           <div className="monitor-placeholder">
             <span>⇄</span>
-            <strong>Jenkins integration pending</strong>
-            <small>Awaiting infrastructure integration</small>
+            <strong>Jenkins pipeline configured</strong>
+            <small>View build execution and console output in Jenkins</small>
           </div>
         </div>
       </div>
@@ -480,31 +479,194 @@ function App() {
           <h3>Monitoring Architecture</h3>
           <p>
             Spring Boot Actuator exposes JVM metrics in Prometheus format.
-            Prometheus server scraping and Grafana visualization will be
-            integrated with the infrastructure configuration.
+            Prometheus scrapes the backend metrics endpoint, and Grafana
+            visualizes application and JVM performance information.
           </p>
         </div>
       </>
     );
   };
 
-  const renderPlaceholder = () => (
+  // CI/CD Pipeline page
+  const renderCICD = () => (
     <>
       <div className="welcome">
         <div>
-          <span className="eyebrow">ENTERPRISE TESTING & MONITORING</span>
-          <h1>{activePage}</h1>
-          <p>
-            This section will be available as the platform integrations are completed.
-          </p>
+          <span className="eyebrow">CONTINUOUS INTEGRATION & DELIVERY</span>
+          <h1>CI / CD Pipeline</h1>
+          <p>Automated build, testing and deployment using Jenkins.</p>
         </div>
+        <button
+          onClick={() => window.open('http://localhost:8081', '_blank')}
+          style={buttonStyle}
+        >
+          Open Jenkins ↗
+        </button>
+      </div>
+
+      <div className="section-heading">Pipeline Configuration</div>
+
+      <div className="stats-grid">
+        {[
+          ['CI/CD TOOL', 'Jenkins', 'Automation server'],
+          ['SOURCE CONTROL', 'GitHub', 'Main branch'],
+          ['BUILD TOOL', 'Maven', 'Spring Boot build'],
+          ['TEST AUTOMATION', 'Playwright', 'TypeScript API tests'],
+        ].map(([label, value, note]) => (
+          <div className="stat-card" key={label}>
+            <span className="stat-label">{label}</span>
+            <h2>{value}</h2>
+            <span className="stat-note">{note}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-heading">Pipeline Execution Stages</div>
+
+      <div className="panel">
+        <div className="panel-header">
+          <div>
+            <h3>Jenkins Pipeline Workflow</h3>
+            <p>Stages defined in the repository Jenkinsfile</p>
+          </div>
+          <span className="status-pill">6 STAGES CONFIGURED</span>
+        </div>
+
+        {[
+          ['01', 'Source Code Checkout', 'GitHub repository · main branch'],
+          ['02', 'Build & Unit Tests', 'Maven · clean verify'],
+          ['03', 'Docker Image Build', 'Backend container image'],
+          ['04', 'Application Deployment', 'Docker Compose'],
+          ['05', 'Health Check', 'Spring Boot Actuator'],
+          ['06', 'API Automation Tests', 'Playwright · TypeScript'],
+        ].map(([number, name, detail]) => (
+          <div className="endpoint-row" key={number}>
+            <strong>{number} · {name}</strong>
+            <span>{detail}</span>
+            <span className="healthy">Configured</span>
+          </div>
+        ))}
       </div>
 
       <div className="panel">
-        <h3>Integration Pending</h3>
+        <h3>Continuous Integration Workflow</h3>
         <p>
-          This section will display information once the corresponding
-          infrastructure components are integrated.
+          Source code changes are retrieved from GitHub. Jenkins executes
+          the Maven build and verification, builds the backend Docker image,
+          deploys the application, checks backend health and runs
+          Playwright API automation tests.
+        </p>
+        <p>
+          For the latest build result, execution history and console logs,
+          open the Jenkins dashboard.
+        </p>
+      </div>
+    </>
+  );
+
+  // Infrastructure page
+  const renderInfrastructure = () => (
+    <>
+      <div className="welcome">
+        <div>
+          <span className="eyebrow">DOCKER & MONITORING ECOSYSTEM</span>
+          <h1>Infrastructure</h1>
+          <p>
+            Overview of the services powering the Enterprise Testing Platform.
+          </p>
+        </div>
+        <button
+          onClick={() => window.open('http://localhost:9090/targets', '_blank')}
+          style={buttonStyle}
+        >
+          View Prometheus ↗
+        </button>
+      </div>
+
+      <div className="section-heading">Infrastructure Services</div>
+
+      <div className="stats-grid">
+        {[
+          {
+            name: 'Spring Boot Backend',
+            port: '8080',
+            detail: 'REST APIs & Actuator',
+            url: 'http://localhost:8080',
+          },
+          {
+            name: 'Jenkins',
+            port: '8081',
+            detail: 'CI/CD Automation',
+            url: 'http://localhost:8081',
+          },
+          {
+            name: 'Prometheus',
+            port: '9090',
+            detail: 'Metrics Collection',
+            url: 'http://localhost:9090',
+          },
+          {
+            name: 'Grafana',
+            port: '3000',
+            detail: 'Monitoring Dashboards',
+            url: 'http://localhost:3000',
+          },
+        ].map((service) => (
+          <div className="stat-card" key={service.name}>
+            <span className="stat-label">DOCKER SERVICE</span>
+            <h2>{service.name}</h2>
+            <span className="stat-note">
+              Port {service.port} · {service.detail}
+            </span>
+            <a href={service.url} target="_blank" rel="noreferrer">
+              Open service ↗
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-heading">Monitoring Architecture</div>
+
+      <div className="panel">
+        <div className="panel-header">
+          <div>
+            <h3>Application Monitoring Flow</h3>
+            <p>Metrics collection and visualization</p>
+          </div>
+          <span className="status-pill">CONFIGURED</span>
+        </div>
+
+        <div className="endpoint-row">
+          <strong>Spring Boot Actuator</strong>
+          <span>/actuator/prometheus</span>
+          <span className="healthy">● Exposes Metrics</span>
+        </div>
+
+        <div className="endpoint-row">
+          <strong>Prometheus</strong>
+          <span>Backend metrics scraping</span>
+          <span className="healthy">● Target UP</span>
+        </div>
+
+        <div className="endpoint-row">
+          <strong>Grafana</strong>
+          <span>Prometheus data source</span>
+          <span className="healthy">● Dashboard Available</span>
+        </div>
+      </div>
+
+      <div className="section-heading">Container Architecture</div>
+
+      <div className="panel">
+        <h3>Docker Compose Environment</h3>
+        <p>
+          Docker Compose manages four platform services: Spring Boot
+          backend, Jenkins, Prometheus and Grafana. The services communicate
+          through the platform Docker network.
+        </p>
+        <p>
+          Prometheus collects application metrics, while Grafana
+          visualizes JVM and application performance information.
         </p>
       </div>
     </>
@@ -580,11 +742,8 @@ function App() {
           {activePage === 'Overview' && renderOverview()}
           {activePage === 'API Testing' && renderApiTesting()}
           {activePage === 'Monitoring' && renderMonitoring()}
-
-          {activePage !== 'Overview' &&
-            activePage !== 'API Testing' &&
-            activePage !== 'Monitoring' &&
-            renderPlaceholder()}
+          {activePage === 'CI / CD Pipeline' && renderCICD()}
+          {activePage === 'Infrastructure' && renderInfrastructure()}
 
           <footer>
             CloudTest Enterprise Platform · Development Environment
